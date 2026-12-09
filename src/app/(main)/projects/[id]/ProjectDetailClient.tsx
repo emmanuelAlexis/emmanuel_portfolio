@@ -1,13 +1,14 @@
 "use client";
 
-import { getAllProjects, getProjectById } from "@/lib/data";
+import { getProjectById } from "@/lib/data";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { FiGithub, FiExternalLink, FiArrowLeft, FiChevronLeft, FiChevronRight, FiLock, FiUnlock, FiEyeOff } from "react-icons/fi";
-import { use, useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { FiGithub, FiExternalLink, FiArrowLeft, FiLock, FiUnlock, FiEyeOff } from "react-icons/fi";
+import { use } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import ProjectCredits from "@/components/ProjectCredits";
+import ProjectGallery from "@/components/ProjectGallery";
 
 // Fonction pour obtenir la description et la catégorie d'une technologie
 function getTechInfo(techName: string, lang: 'fr' | 'en'): { description: string; category: string } {
@@ -47,6 +48,18 @@ function getTechInfo(techName: string, lang: 'fr' | 'en'): { description: string
         "Prisma": {
             fr: { desc: "ORM moderne pour TypeScript avec gestion de base de données", cat: "ORM" },
             en: { desc: "Modern ORM for TypeScript with database management", cat: "ORM" }
+        },
+        "TypeScript": {
+            fr: { desc: "Langage JavaScript typé", cat: "Langage" },
+            en: { desc: "Typed JavaScript language", cat: "Language" }
+        },
+        "Keycloak": {
+            fr: { desc: "Authentification et gestion des accès par rôle", cat: "Authentification" },
+            en: { desc: "Authentication and role-based access", cat: "Authentication" }
+        },
+        "Redis / BullMQ": {
+            fr: { desc: "Cache et traitement des tâches en arrière-plan", cat: "Infrastructure" },
+            en: { desc: "Caching and background job processing", cat: "Infrastructure" }
         },
         "Socket.IO": {
             fr: { desc: "Bibliothèque pour communication en temps réel bidirectionnelle", cat: "Backend" },
@@ -114,33 +127,14 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
     const { id } = use(params);
     const projectId = parseInt(id);
     const project = getProjectById(projectId, language);
-    const [currentImageIndex, setCurrentImageIndex] = useState(0);
-    const [isHovered, setIsHovered] = useState(false);
 
     if (!project) {
         return notFound();
     }
 
-    const images = project.images || [{ id: 0, src: project.imageUrl }];
-    const hasMultipleImages = images.length > 1;
-
-    const nextImage = () => {
-        setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    };
-
-    const prevImage = () => {
-        setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
-    };
-
-    useEffect(() => {
-        if (!hasMultipleImages || isHovered) return;
-
-        const interval = setInterval(() => {
-            nextImage();
-        }, 5000);
-
-        return () => clearInterval(interval);
-    }, [hasMultipleImages, isHovered, images.length]);
+    const images: { id: number; src: string; caption?: string }[] = project.images || [{ id: 0, src: project.imageUrl }];
+    const hasLinks = project.access !== "private" && Boolean(project.liveUrl || project.githubLinks.length > 0);
+    const hasSidebar = hasLinks || project.technologies.length > 0;
 
     const accessConfig = {
         public: {
@@ -163,7 +157,7 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
     const accessInfo = accessConfig[project.access as keyof typeof accessConfig] || accessConfig.private;
 
     return (
-        <div className="min-h-screen pt-28 pb-10 px-4 sm:px-6 lg:px-8 bg-gray-50/50 dark:bg-gray-950/50 relative overflow-hidden">
+        <div className="min-h-screen pt-28 pb-10 px-4 sm:px-6 lg:px-8 bg-background relative overflow-hidden">
             {/* Background Elements */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
                 <div className="absolute top-[-10%] right-[-5%] w-[30%] h-[30%] bg-primary/5 rounded-full blur-3xl" />
@@ -174,7 +168,7 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                 <nav className="mb-8 flex items-center justify-between">
                     <Link
                         href="/#projects"
-                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary hover:border-primary/30 transition-all duration-300 shadow-sm hover:shadow-md"
+                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card border border-gray-200 dark:border-gray-700 text-sm font-medium text-muted-foreground hover:text-primary hover:border-primary/30 transition-all duration-300 shadow-sm hover:shadow-md"
                     >
                         <FiArrowLeft className="group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
                         {t.projectDetails.back}
@@ -192,17 +186,17 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                         <div>
                             <div className="flex flex-wrap items-center gap-4 mb-2">
                                 <motion.h1
-                                    className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white"
+                                    className="text-3xl md:text-5xl font-bold text-foreground"
                                     initial={{ opacity: 0, x: -20 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     transition={{ delay: 0.2 }}
                                 >
                                     {project.title}
                                 </motion.h1>
-                                <span className={`px-3 py-1 rounded-full text-sm font-medium border flex items-center gap-2 ${accessInfo.color}`}>
+                                {project.access && <span className={`px-3 py-1 rounded-full text-sm font-medium border flex items-center gap-2 ${accessInfo.color}`}>
                                     {accessInfo.icon}
                                     {accessInfo.label}
-                                </span>
+                                </span>}
                             </div>
                             <div className="flex flex-wrap gap-2">
                                 {project.technologies.slice(0, 3).map((tech) => (
@@ -217,73 +211,12 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                     {/* Main Content Grid */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                         {/* Left Column: Image & Description (8 cols) */}
-                        <div className="lg:col-span-8 space-y-8">
-                            {/* Image Carousel */}
-                            <div
-                                className="relative aspect-video w-full overflow-hidden rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 bg-gray-100 dark:bg-gray-900 group"
-                                onMouseEnter={() => setIsHovered(true)}
-                                onMouseLeave={() => setIsHovered(false)}
-                            >
-                                <AnimatePresence mode="wait">
-                                    <motion.div
-                                        key={currentImageIndex}
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        exit={{ opacity: 0 }}
-                                        transition={{ duration: 0.4 }}
-                                        className="absolute inset-0"
-                                    >
-                                        <Image
-                                            src={images[currentImageIndex].src}
-                                            alt={`${project.title} - Image ${currentImageIndex + 1}`}
-                                            fill
-                                            className="object-scale-down"
-                                            priority={currentImageIndex === 0}
-                                        />
-                                    </motion.div>
-                                </AnimatePresence>
-
-                                {/* Controls */}
-                                {hasMultipleImages && (
-                                    <>
-                                        <div className="absolute inset-0 flex items-center justify-between p-4 z-20 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                            <button
-                                                onClick={(e) => { e.preventDefault(); prevImage(); }}
-                                                className="p-3 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-md text-white border border-white/20 transition-all transform hover:scale-110 pointer-events-auto"
-                                                aria-label="Previous image"
-                                            >
-                                                <FiChevronLeft className="w-6 h-6" aria-hidden="true" />
-                                            </button>
-                                            <button
-                                                onClick={(e) => { e.preventDefault(); nextImage(); }}
-                                                className="p-3 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-md text-white border border-white/20 transition-all transform hover:scale-110 pointer-events-auto"
-                                                aria-label="Next image"
-                                            >
-                                                <FiChevronRight className="w-6 h-6" aria-hidden="true" />
-                                            </button>
-                                        </div>
-
-                                        {/* Pagination Dots */}
-                                        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 p-2 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 z-20">
-                                            {images.map((_, index) => (
-                                                <button
-                                                    key={index}
-                                                    onClick={() => setCurrentImageIndex(index)}
-                                                    className={`h-2 rounded-full transition-all duration-300 ${index === currentImageIndex
-                                                        ? "w-6 bg-white"
-                                                        : "w-2 bg-white/50 hover:bg-white/80"
-                                                        }`}
-                                                    aria-label={`Go to image ${index + 1}`}
-                                                />
-                                            ))}
-                                        </div>
-                                    </>
-                                )}
-                            </div>
+                        <div className={`${hasSidebar ? "lg:col-span-8" : "lg:col-span-12"} space-y-8`}>
+                            <ProjectGallery title={project.title} images={images} />
 
                             {/* Description */}
-                            <div className="bg-white dark:bg-gray-800/50 rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 dark:border-gray-800">
-                                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-3">
+                            <div className="bg-card rounded-3xl p-6 md:p-8 shadow-sm border border-border">
+                                <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-3">
                                     <span aria-hidden="true" className="p-2 bg-primary/10 rounded-lg text-primary">
                                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -291,8 +224,8 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                                     </span>
                                     {t.projectDetails.about}
                                 </h2>
-                                <div className="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-300 leading-relaxed space-y-4">
-                                    <p className="text-lg font-medium text-gray-800 dark:text-gray-200">
+                                <div className="prose dark:prose-invert max-w-none text-muted-foreground leading-relaxed space-y-4">
+                                    <p className="text-lg font-medium text-foreground">
                                         {project.description}
                                     </p>
                                     {project.detailedDescription && (
@@ -302,13 +235,30 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                                     )}
                                 </div>
                             </div>
+
+                            {project.features && (
+                                <section className="rounded-3xl border border-border bg-card p-6 shadow-sm md:p-8">
+                                    <h2 className="mb-6 text-2xl font-bold text-foreground">{t.projectDetails.features}</h2>
+                                    <div className="grid gap-6 sm:grid-cols-2">
+                                        {project.features.map((feature, index) => (
+                                            <div key={feature.title} className="border-l-2 border-primary/30 pl-4">
+                                                <span aria-hidden="true" className="font-mono text-xs text-primary">0{index + 1}</span>
+                                                <h3 className="mt-2 font-semibold text-foreground">{feature.title}</h3>
+                                                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.description}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+
+                            {project.credits && <ProjectCredits projectTitle={project.title} groups={project.credits} />}
                         </div>
 
                         {/* Right Column: Links & Tech (4 cols) */}
-                        <div className="lg:col-span-4 space-y-6">
+                        {hasSidebar && <div className="lg:col-span-4 space-y-6">
                             {/* Links Card */}
-                            <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-lg shadow-primary/5 border border-gray-100 dark:border-gray-700 sticky top-24">
-                                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                            {hasLinks && <div className="bg-card rounded-3xl p-6 shadow-lg shadow-primary/5 border border-border sticky top-24">
+                                <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
                                     <FiExternalLink className="w-5 h-5 text-primary" aria-hidden="true" />
                                     {t.projectDetails.links}
                                 </h3>
@@ -324,7 +274,7 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                                         </a>
                                     )}
 
-                                    {project.githubLinks && project.githubLinks.length > 0 && project.githubLinks.map((link: any, idx: number) => (
+                                    {project.githubLinks && project.githubLinks.length > 0 && project.githubLinks.map((link, idx) => (
                                         <a
                                             key={idx}
                                             href={link.url}
@@ -343,11 +293,11 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                                         </div>
                                     )}
                                 </div>
-                            </div>
+                            </div>}
 
                             {/* Technologies */}
-                            <div className="bg-white dark:bg-gray-800/50 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
-                                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+                            {project.technologies.length > 0 && <div className="bg-card rounded-3xl p-6 shadow-sm border border-border">
+                                <h3 className="text-lg font-bold text-foreground mb-6 flex items-center gap-2">
                                     <span aria-hidden="true" className="p-2 bg-primary/10 rounded-lg text-primary">
                                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
@@ -365,9 +315,9 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                                                 {techs.map((tech) => (
                                                     <div
                                                         key={tech.id}
-                                                        className="group relative flex items-center gap-2 px-3 py-2 bg-gray-50 dark:bg-gray-700/30 rounded-xl border border-gray-100 dark:border-gray-700/50 hover:border-primary/30 hover:bg-white dark:hover:bg-gray-700 transition-all duration-300 cursor-default"
+                                                        className="group relative flex items-center gap-2 px-3 py-2 bg-gray-50 dark:bg-gray-700/30 rounded-xl border border-border/50 hover:border-primary/30 hover:bg-white dark:hover:bg-gray-700 transition-all duration-300 cursor-default"
                                                     >
-                                                        <span className="text-lg text-gray-600 dark:text-gray-300 group-hover:scale-110 transition-transform">
+                                                        <span className="text-lg text-muted-foreground group-hover:scale-110 transition-transform">
                                                             {tech.icon}
                                                         </span>
                                                         <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
@@ -379,8 +329,8 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                                         </div>
                                     ))}
                                 </div>
-                            </div>
-                        </div>
+                            </div>}
+                        </div>}
                     </div>
                 </motion.div>
             </div>
