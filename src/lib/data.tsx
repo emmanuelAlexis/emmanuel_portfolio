@@ -202,8 +202,8 @@ const getAllProjects = (lang: 'fr' | 'en' = 'fr') => {
                     kind: "direction" as const,
                     title: t.projectDetails.direction,
                     people: [
-                        { honorific: "Pr", name: "RAKOTONIRAINY Hasina Lalaina", initials: "HR" },
-                        { honorific: "Dr", name: "Harisoa Nathalie Ramanantsihoarana", initials: "HR" },
+                        { honorific: "Pr", name: "RAKOTONIRAINY Hasina Lalaina", initials: "HR", role: lang === "fr" ? "Directeur de l’EMIT" : "Director of EMIT" },
+                        { honorific: "Dr", name: "Harisoa Nathalie Ramanantsihoarana", initials: "HR", role: lang === "fr" ? "Directrice des bourses nationales et étrangères" : "Director of National and Foreign Scholarships" },
                     ],
                 },
                 {

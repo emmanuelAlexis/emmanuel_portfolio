@@ -4,7 +4,7 @@ import { useLanguage } from "@/context/LanguageContext";
 type CreditGroup = {
     kind: "direction" | "supervision";
     title: string;
-    people: { honorific: string; name: string; initials: string }[];
+    people: { honorific: string; name: string; initials: string; role?: string }[];
 };
 
 export default function ProjectCredits({ projectTitle, groups }: { projectTitle: string; groups: CreditGroup[] }) {
@@ -38,6 +38,7 @@ export default function ProjectCredits({ projectTitle, groups }: { projectTitle:
                                         <div className="min-w-0 pt-0.5">
                                             <span className="mb-1 block text-xs font-medium text-primary">{person.honorific}</span>
                                             <p className="break-words text-sm font-semibold leading-relaxed text-foreground">{person.name}</p>
+                                            {person.role && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{person.role}</p>}
                                         </div>
                                     </li>
                                 ))}
