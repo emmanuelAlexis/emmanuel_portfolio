@@ -6,7 +6,7 @@ import {
     SiGithubactions, SiTypescript, SiNodedotjs, SiFramer, SiHive, SiFirebase,
     SiMaterialdesign,
     SiBotblecms,
-    SiGodotengine
+    SiGodotengine, SiKeycloak, SiRedis
 } from "react-icons/si";
 import { TbBrandCSharp, TbChess } from "react-icons/tb";
 import { FaJava, FaNodeJs, FaTools, FaReact } from "react-icons/fa";
@@ -170,12 +170,62 @@ const getAllProjects = (lang: 'fr' | 'en' = 'fr') => {
     const t = translations[lang];
 
     return [
+        // PNES-MG
+        {
+            id: 7,
+            title: t.projectsData.pnesMg.title,
+            description: t.projectsData.pnesMg.description,
+            detailedDescription: t.projectsData.pnesMg.detailedDescription,
+            features: t.projectsData.pnesMg.features,
+            technologies: [
+                { id: 0, icon: <SiNextdotjs size="1.5rem" title="Next.js" />, name: "Next.js" },
+                { id: 1, icon: <SiNestjs size="1.5rem" title="NestJS" />, name: "NestJS" },
+                { id: 2, icon: <SiPostgresql size="1.5rem" title="PostgreSQL" />, name: "PostgreSQL" },
+                { id: 3, icon: <SiTypescript size="1.5rem" title="TypeScript" />, name: "TypeScript" },
+                { id: 4, icon: <SiPrisma size="1.5rem" title="Prisma" />, name: "Prisma" },
+                { id: 5, icon: <SiTailwindcss size="1.5rem" title="TailwindCSS" />, name: "TailwindCSS" },
+                { id: 6, icon: <SiKeycloak size="1.5rem" title="Keycloak" />, name: "Keycloak" },
+                { id: 7, icon: <SiRedis size="1.5rem" title="Redis / BullMQ" />, name: "Redis / BullMQ" },
+            ],
+            logoUrl: "/pnes-mg/logo.webp",
+            imageUrl: "/pnes-mg/login.webp",
+            images: [
+                { id: 0, src: "/pnes-mg/login.webp", caption: t.projectsData.pnesMg.screenshots.login },
+                { id: 1, src: "/pnes-mg/dashboard.webp", caption: t.projectsData.pnesMg.screenshots.dashboard },
+            ],
+            projectUrl: "/projects/7",
+            liveUrl: "",
+            githubLinks: [],
+            access: "private",
+            featured: true,
+            date: "",
+            credits: [
+                {
+                    kind: "direction" as const,
+                    title: t.projectDetails.direction,
+                    people: [
+                        { honorific: "Pr", name: "RAKOTONIRAINY Hasina Lalaina", initials: "HR" },
+                        { honorific: "Dr", name: "Harisoa Nathalie Ramanantsihoarana", initials: "HR" },
+                    ],
+                },
+                {
+                    kind: "supervision" as const,
+                    title: t.projectDetails.supervision,
+                    people: [
+                        { honorific: "Mr", name: "MAMINIAINA Indrafo Henri", initials: "IM" },
+                        { honorific: "Mr", name: "ANJARATIANA Faneva Yves Rolland", initials: "FA" },
+                    ],
+                },
+            ],
+        },
         // REGION
         {
             id: 1,
             title: t.projectsData.regionDiana.title,
+            logoUrl: "/region/logo.jpg",
             description: t.projectsData.regionDiana.description,
             detailedDescription: t.projectsData.regionDiana.detailedDescription,
+            features: t.projectsData.regionDiana.features,
             technologies: [
                 {
                     id: 0,
@@ -236,8 +286,10 @@ const getAllProjects = (lang: 'fr' | 'en' = 'fr') => {
         {
             id: 2,
             title: t.projectsData.roomApp.title,
+            logoUrl: "/room/logo.png",
             description: t.projectsData.roomApp.description,
             detailedDescription: t.projectsData.roomApp.detailedDescription,
+            features: t.projectsData.roomApp.features,
             technologies: [
                 {
                     id: 0,
@@ -301,6 +353,7 @@ const getAllProjects = (lang: 'fr' | 'en' = 'fr') => {
             title: t.projectsData.nextFrontStarter.title,
             description: t.projectsData.nextFrontStarter.description,
             detailedDescription: t.projectsData.nextFrontStarter.detailedDescription,
+            features: t.projectsData.nextFrontStarter.features,
             technologies: [
                 {
                     id: 0,
@@ -352,8 +405,10 @@ const getAllProjects = (lang: 'fr' | 'en' = 'fr') => {
         {
             id: 4,
             title: t.projectsData.globydep.title,
+            logoUrl: "/globydep/logo.png",
             description: t.projectsData.globydep.description,
             detailedDescription: t.projectsData.globydep.detailedDescription,
+            features: t.projectsData.globydep.features,
             technologies: [
                 {
                     id: 0,
@@ -403,6 +458,7 @@ const getAllProjects = (lang: 'fr' | 'en' = 'fr') => {
             title: t.projectsData.biblio.title,
             description: t.projectsData.biblio.description,
             detailedDescription: t.projectsData.biblio.detailedDescription,
+            features: t.projectsData.biblio.features,
             technologies: [
                 {
                     id: 0,
@@ -477,6 +533,7 @@ const getAllProjects = (lang: 'fr' | 'en' = 'fr') => {
             title: t.projectsData.chessAssist.title,
             description: t.projectsData.chessAssist.description,
             detailedDescription: t.projectsData.chessAssist.detailedDescription,
+            features: t.projectsData.chessAssist.features,
             technologies: [
                 {
                     id: 0,
