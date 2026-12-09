@@ -198,10 +198,6 @@ export const translations = {
         projectsData: {
             pnesMg: {
                 title: "PNES-MG",
-                screenshots: {
-                    login: "Écran de connexion à PNES-MG",
-                    dashboard: "Tableau de bord des bourses — espace DBNE",
-                },
                 description: "Portail National de l’Enseignement Supérieur de Madagascar : une plateforme ministérielle pour le suivi des étudiants, des inscriptions et des bourses.",
                 detailedDescription: "Le portail ministériel PNES-MG centralise les données de l’enseignement supérieur et les échanges entre les services du ministère, les universités et les établissements. Il réunit le suivi des parcours étudiants, la gestion des inscriptions et des résultats, le traitement des réclamations et la gestion des bourses. Des tableaux de bord permettent d’explorer les statistiques par année universitaire et par établissement. L’application s’appuie sur un frontend Next.js et une API NestJS structurée en modules métier, avec PostgreSQL et Prisma pour les données et Keycloak pour l’authentification et les accès par rôle.",
                 features: [
@@ -476,10 +472,6 @@ export const translations = {
         projectsData: {
             pnesMg: {
                 title: "PNES-MG",
-                screenshots: {
-                    login: "PNES-MG sign-in screen",
-                    dashboard: "Scholarship dashboard — DBNE workspace",
-                },
                 description: "Madagascar’s National Higher Education Portal: a ministry platform for managing student records, enrolments and scholarships.",
                 detailedDescription: "The PNES-MG ministry portal centralises higher education data and exchanges between ministry departments, universities and institutions. It brings together student records, enrolments and academic results, claims processing and scholarship management. Dashboards provide statistics by academic year and institution. The application combines a Next.js frontend with a NestJS API organised into business modules, PostgreSQL and Prisma for data, and Keycloak for authentication and role-based access.",
                 features: [

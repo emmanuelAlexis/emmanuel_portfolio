@@ -3,6 +3,7 @@
 import { getProjectById } from "@/lib/data";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { FiGithub, FiExternalLink, FiArrowLeft, FiLock, FiUnlock, FiEyeOff } from "react-icons/fi";
 import { use } from "react";
@@ -212,7 +213,14 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                         {/* Left Column: Image & Description (8 cols) */}
                         <div className={`${hasSidebar ? "lg:col-span-8" : "lg:col-span-12"} space-y-8`}>
-                            <ProjectGallery title={project.title} images={images} />
+                            {project.previewMode === "logo" && project.logoUrl ? (
+                                <section aria-label={t.projectDetails.gallery} className="relative flex aspect-[8/5] items-center justify-center overflow-hidden rounded-3xl border border-border bg-card shadow-lg shadow-black/5">
+                                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-primary/5" />
+                                    <div className="relative h-3/4 max-h-80 w-3/4 max-w-80 rounded-2xl bg-white shadow-sm">
+                                        <Image src={project.logoUrl} alt={`Logo ${project.title}`} fill priority sizes="(max-width: 640px) 65vw, 320px" className="object-contain p-5" />
+                                    </div>
+                                </section>
+                            ) : <ProjectGallery title={project.title} images={images} />}
 
                             {/* Description */}
                             <div className="bg-card rounded-3xl p-6 md:p-8 shadow-sm border border-border">
